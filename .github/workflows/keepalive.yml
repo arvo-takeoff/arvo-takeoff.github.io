@@ -1,0 +1,13 @@
+name: keepalive
+# تنبيه أسبوعي بسيط بيمنع إيقاف مشروع Supabase المجاني بسبب عدم النشاط
+on:
+  schedule:
+    - cron: '17 6 * * 1,4'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ping database
+        run: |
+          curl -fsS -X POST 'https://vjemwwzvecyuyzfcditu.supabase.co/rest/v1/rpc/cfg_public' -H 'apikey: sb_publishable_cUz2bRpxUXnqWZU_-ihR5g_13hHxEnF' -H 'Content-Type: application/json' -d '{}' | head -c 120
