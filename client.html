@@ -5,7 +5,7 @@
 <title>ARVO | تقدير تقريبي للتشطيب</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#000;color:#c0ae99;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.6}
+body{margin:0;background:#000;color:#c0ae99;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.6}
 .w{max-width:560px;margin:0 auto;padding:22px 16px 40px}
 .head{text-align:center;padding:8px 0 20px}
 .logo{direction:ltr;width:100%;max-width:420px;aspect-ratio:2.95/1;overflow:hidden;margin:0 auto 8px;position:relative}
@@ -59,7 +59,7 @@ input:focus,select:focus{outline:2px solid #dfc9b1;outline-offset:1px}
 <div class="f">ARVO · Design · Finish · Excellence</div>
 </div>
 <script>
-var VER=5;
+var VER=6;
 fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/var VER=(\d+)/.exec(t);if(m&&Number(m[1])>VER&&!/rv=1/.test(location.search))location.replace(location.pathname+'?rv=1&t='+Date.now())}).catch(function(){});
 var U='https://vjemwwzvecyuyzfcditu.supabase.co',K='sb_publishable_cUz2bRpxUXnqWZU_-ihR5g_13hHxEnF';
 var H={'Content-Type':'application/json',apikey:K};
