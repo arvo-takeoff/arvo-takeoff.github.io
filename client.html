@@ -7,7 +7,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:#000;color:#c0ae99;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.6}
 .w{max-width:560px;margin:0 auto;padding:22px 16px 40px}
-.logo{display:block;margin:0 auto 6px;width:150px;height:auto}
+.logo{display:block;margin:0 auto 10px;width:78%;max-width:300px;height:auto}
 h1{margin:6px 0 4px;text-align:center;font-weight:500;font-size:25px;color:#dfc9b1}
 .sub{text-align:center;color:#8a837b;font-size:14px;margin:0 0 18px}
 .card{background:#0d0b09;border:1px solid #2b251d;border-radius:18px;padding:16px;margin-bottom:14px}
@@ -56,6 +56,8 @@ input:focus,select:focus{outline:2px solid #dfc9b1;outline-offset:1px}
 <div class="f">ARVO · Design · Finish · Excellence</div>
 </div>
 <script>
+var VER=4;
+fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/var VER=(\d+)/.exec(t);if(m&&Number(m[1])>VER&&!/rv=1/.test(location.search))location.replace(location.pathname+'?rv=1&t='+Date.now())}).catch(function(){});
 var U='https://vjemwwzvecyuyzfcditu.supabase.co',K='sb_publishable_cUz2bRpxUXnqWZU_-ihR5g_13hHxEnF';
 var H={'Content-Type':'application/json',apikey:K};
 var ids=['A','beds','baths','kitchens','balconies','recs','livs','acs','colors','set'];
