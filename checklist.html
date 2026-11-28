@@ -71,6 +71,28 @@ input.big:checked{background:var(--c1);border-color:var(--c1)}input.big:checked:
 details.dt summary{cursor:pointer;color:var(--c3);font-size:13px;margin-top:2px}details.dt .d{margin-top:4px}details.dt p.intro{margin:6px 0}
 details.note{padding:10px 12px}details.note summary{cursor:pointer;color:var(--c1)}details.note p{margin:8px 0 0}
 .tab small{opacity:.7}
+.ll{background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+a.li{display:flex;gap:12px;align-items:center;padding:14px;border-top:1px solid var(--line);text-decoration:none;color:var(--txt)}a.li:first-child{border-top:0}a.li:active{background:var(--s2)}
+.lt{flex:1;min-width:0}.lt1{display:block;font-size:16px;line-height:1.55;font-weight:500}.sn2{font-size:12px;color:var(--c3);margin-top:2px}
+a.li.done .lt1{color:var(--c4)}.ls{flex:0 0 auto}.cnt{font-size:12px;color:var(--c3);border:1px solid var(--line);border-radius:99px;padding:2px 9px}.ok{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--c1);color:#000;align-items:center;justify-content:center;font-size:15px}.chev{color:var(--c3);font-size:22px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px;font-size:13px;color:var(--c3)}.back{color:var(--c1);text-decoration:none;font-size:15px;font-weight:600;padding:6px 0}
+.it1{background:linear-gradient(160deg,var(--s3),var(--s1));border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
+.ititle{font-size:24px;line-height:1.5;font-weight:600;color:var(--txt);margin:4px 0 14px}
+.rcv{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border-radius:14px;padding:14px 16px;font-family:inherit;font-size:18px}
+button.rcv.go{background:var(--c1);color:#000;border:0;font-weight:700;justify-content:center;cursor:pointer;padding:16px}
+.rcv.done{border:1px solid var(--c3);background:var(--s2);color:var(--c1)}
+.pp{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px}.pp strong{color:var(--txt);font-size:18px}
+.sc2{padding:6px 16px 8px}h3.sn{font-size:17px;color:var(--c1);margin:12px 0 4px}
+.pt{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--line)}.pt:first-of-type{border-top:0}
+.pb{flex:1;min-width:0}.pt1{font-size:18px;line-height:1.6;color:var(--txt);font-weight:500}.pd{font-size:16px;line-height:1.75;color:var(--c2);margin-top:6px}
+.pt.done .pt1{color:var(--c3)}
+.pn{display:flex;justify-content:space-between;gap:10px;margin:16px 0}.pn .btn{flex:1;text-align:center;text-decoration:none;padding:14px}
+.sc2 details.dt summary{font-size:14px;padding:8px 0}.sc2 details.dt p.intro{font-size:15px;line-height:1.8;color:var(--c2)}
+.prog small{font-size:13px;color:var(--c3);font-weight:400}
+.pdoc{display:none}
+body.iv .head{display:none}body.iv .w{padding-top:10px}
+@media print{.w{display:none}.pdoc{display:block;color:#000;background:#fff;font-family:inherit}.pdoc h3{font-size:14px;margin:12px 0 2px}.pdoc h4{font-size:13px;margin:6px 0 0}.pdoc div{font-size:12px}.pi{break-inside:avoid}body{background:#fff}}
+
 .sites{display:flex;gap:8px;overflow-x:auto;margin-bottom:6px}.tab.add{border-style:dashed;color:var(--c1)}
 .tt{font-size:16px!important;font-weight:500!important}
 
@@ -142,69 +164,82 @@ function pull(){if(!S.me)return;flush().then(function(){
  if(ch&&!document.activeElement.matches('input,textarea'))render()}).catch(function(){})}
 function stats(){var pt=0,pd=0,it=0,id=0;D.forEach(function(s){s.items.forEach(function(x){it++;if(S.marks[x.id])id++});s.sections.forEach(function(sec){sec.points.forEach(function(p){pt++;if(S.marks[p.id])pd++})})});return{pt:pt,pd:pd,it:it,id:id}}
 function notesFor(id){return S.notes.filter(function(n){return n.item===id}).map(function(n){return '<div class="nt">'+esc(n.txt)+' <small>— '+esc(n.name)+' · '+tm(n.at)+'</small></div>'}).join('')}
-function prow(p,secName){var id=p.id,m=S.marks[id],d=!!m;return '<div class="row'+(d?' done':'')+'"><input type="checkbox" data-id="'+esc(id)+'" data-t="'+esc(p.t)+'" data-s="'+esc('PT|'+secName)+'" '+(d?'checked':'')+' aria-label="تم"><div style="flex:1;min-width:0"><div class="t">'+hl(p.t)+'</div>'+(p.d?'<details class="dt"'+(qv&&norm(p.d).indexOf(norm(qv))>=0?' open':'')+'><summary>التفاصيل</summary><div class="d">'+hl(p.d)+'</div></details>':'')+(d&&m.by?'<div class="by">اتعلّم: '+esc(m.by)+' · '+tm(m.at)+'</div>':'')+notesFor(id)+'<button class="nb" data-note="'+esc(id)+'" data-t="'+esc(p.t)+'" data-s="'+esc('PT|'+secName)+'">+ ملاحظة</button></div></div>'}
 function secsOf(st,it){return st.sections.filter(function(x){return x.of===it.id})}
-function itemMatch(st,it){if(!qv)return true;if(match(it))return true;return secsOf(st,it).some(function(sec){return norm(sec.name+' '+(sec.intro||[]).join(' ')).indexOf(norm(qv))>=0||sec.points.some(match)})}
-function onboard(){
- $('app').innerHTML='<section class="card hero"><h2>أهلاً بيك</h2><p class="intro">اكتب اسمك والموقع اللي إنت مسؤول عنه. إدارة ARVO هتشوف تقدّمك على الموقع ده أول بأول.</p><div class="ob"><div><label>اسم المهندس</label><input type="text" id="nm" maxlength="40" autocomplete="name"></div><div><label>اسم الموقع أو المشروع</label><input type="text" id="pj" maxlength="60" placeholder="مثلا: فيلا التجمع، قطعة 12"></div><button class="btn p" id="go">ابدأ</button><div class="sync" id="er"></div></div></section>';
- $('go').onclick=function(){var n=$('nm').value.trim(),p=$('pj').value.trim();if(n.length<2||p.length<2){$('er').textContent='اكتب الاسم والموقع.';return}
-  S.me={name:n,project:p};S.sites=[p];S.cache={};S.marks={};S.notes=[];save();send(evBase('join'));render();pull()}}
-function card(st,si,it,no){
- var m=S.marks[it.id],d=!!m,secs=secsOf(st,it),tot=0,dn=0;secs.forEach(function(x){x.points.forEach(function(p){tot++;if(S.marks[p.id])dn++})});
- if(onlyOpen&&d&&!qv)return '';
- var open=!!S.open['i:'+it.id]||!!qv;
- var h='<div class="it'+(d?' done':'')+'"><div class="ih"><input type="checkbox" class="big" data-id="'+esc(it.id)+'" data-t="'+esc(it.t)+'" data-s="'+esc('ITEM|'+slabel(st,si)+' · '+st.title)+'" '+(d?'checked':'')+' aria-label="تم استلام البند"><div class="ht"><div class="tt"><span class="no">'+no+'</span>'+hl(it.t)+'</div>'+(tot?'<div class="mt">'+dn+' من '+tot+' نقطة استلام</div>':'')+(d&&m.by?'<div class="by">اتستلم: '+esc(m.by)+' · '+tm(m.at)+'</div>':'')+notesFor(it.id)+'</div>'+(tot?'<button class="tg" data-open="'+esc(it.id)+'" aria-label="فتح">'+(open?'▴':'▾')+'</button>':'')+'</div>';
- if(tot&&open){
-  if(tot)h+='<div class="bar sm"><i style="width:'+Math.round(dn/tot*100)+'%"></i></div>';
-  h+='<div class="ib">';
-  secs.forEach(function(sec){
-   var pts=sec.points.filter(function(p){return !qv||match(p)||norm(sec.name).indexOf(norm(qv))>=0||norm((sec.intro||[]).join(' ')).indexOf(norm(qv))>=0});
-   if(onlyOpen)pts=pts.filter(function(p){return !S.marks[p.id]});
-   if(!pts.length)return;
-   if(secs.length>1||sec.name)h+='<div class="sn">'+esc(sec.name)+'</div>';
-   if(sec.intro&&sec.intro.length)h+='<details class="dt intro-d"><summary>شرح البند</summary>'+sec.intro.map(function(l){return '<p class="intro">'+hl(l)+'</p>'}).join('')+'</details>';
-   h+=pts.map(function(p){return prow(p,sec.name)}).join('')});
-  h+='</div>'}
- return h+'</div>'}
-function render(){
- if(!S.me){onboard();return}
- var s=stats(),h='';
- h+='<div class="me"><span>المهندس: <b>'+esc(S.me.name)+'</b></span><button class="mini" id="chg">تغيير الاسم</button></div><div class="lab" style="margin:0 2px 4px">مواقعك (التقدم منفصل لكل موقع)</div><div class="sites">'+S.sites.map(function(p){return '<button class="tab" data-site="'+esc(p)+'" aria-selected="'+(p===S.me.project)+'">'+esc(p)+'</button>'}).join('')+'<button class="tab add" id="addsite">+ موقع جديد</button></div>'+(S.sites.length>1?'<div style="margin:2px 0 8px"><button class="nb" id="rmsite">شيل الموقع "'+esc(S.me.project)+'" من قايمتي</button></div>':'');
- h+='<section class="card hero" aria-label="التقدم"><div class="prog"><div class="pbox"><span>بنود مستلمة</span><strong>'+s.id+' / '+s.it+'</strong></div><div class="pbox"><span>نقاط استلام</span><strong>'+s.pd+' / '+s.pt+'</strong></div></div><div class="bar"><i style="width:'+(s.it?Math.round(s.id/s.it*100):0)+'%"></i></div><div class="sync" id="sy" style="margin-top:6px">'+esc(sync)+'</div><div class="tools"><input type="search" id="q" value="'+esc(qv)+'" placeholder="ابحث عن بند أو نقطة (مثلا: شرب، عتب، محارة)" aria-label="بحث"></div><div class="tools"><button class="btn" id="tg" aria-pressed="'+onlyOpen+'">غير المستلم بس</button><button class="btn" id="pr">طباعة / PDF</button></div></section>';
+
+function flat(){var a=[];D.forEach(function(st,si){var ids=st.items.map(function(x){return x.id});st.items.forEach(function(it,i){a.push({st:st,si:si,it:it,no:i+1,n:st.items.length,secs:secsOf(st,it)})});st.sections.filter(function(x){return ids.indexOf(x.of)<0&&x.points.length}).forEach(function(sec){a.push({st:st,si:si,it:{id:'x:'+sec.id,t:sec.name},no:'+',n:0,secs:[sec],virt:true})})});return a}
+function prog(e){var t=0,d=0;e.secs.forEach(function(x){x.points.forEach(function(p){t++;if(S.marks[p.id])d++})});return{t:t,d:d}}
+function eMatch(e){if(!qv)return true;if(match(e.it))return true;return e.secs.some(function(sec){return norm(sec.name+' '+(sec.intro||[]).join(' ')).indexOf(norm(qv))>=0||sec.points.some(match)})}
+function snippet(e){if(!qv||match(e.it))return '';for(var i=0;i<e.secs.length;i++){var p=e.secs[i].points.filter(match)[0];if(p)return '<div class="sn2">في النقطة: '+hl(p.t)+'</div>'}return ''}
+function hdr(){var h='<div class="me"><span>المهندس: <b>'+esc(S.me.name)+'</b></span><button class="mini" id="chg">تغيير الاسم</button></div><div class="sites">'+S.sites.map(function(p){return '<button class="tab" data-site="'+esc(p)+'" aria-selected="'+(p===S.me.project)+'">'+esc(p)+'</button>'}).join('')+'<button class="tab add" id="addsite">+ موقع جديد</button></div>';return h}
+function route(){var m=/^#i\/(.+)$/.exec(location.hash||'');return m?decodeURIComponent(m[1]):''}
+function go(id){location.hash=id?'#i/'+encodeURIComponent(id):'';}
+function listView(){
+ var s=stats(),h=hdr();
+ var pcn=s.it?Math.round(s.id/s.it*100):0;
+ h+='<section class="card hero"><div class="lab">تقدم الاستلام في موقع</div><h2 style="margin:0 0 10px">'+esc(S.me.project)+'</h2><div class="prog"><div class="pbox"><span>بنود مستلمة</span><strong>'+s.id+' <small>من '+s.it+'</small></strong></div><div class="pbox"><span>نقاط تم التعليم عليها</span><strong>'+s.pd+' <small>من '+s.pt+'</small></strong></div></div><div class="bar"><i style="width:'+pcn+'%"></i></div><div class="sync" id="sy" style="margin-top:6px">'+esc(sync)+'</div><div class="tools"><input type="search" id="q" value="'+esc(qv)+'" placeholder="ابحث عن بند أو نقطة (مثلا: شرب، عتب، محارة)" aria-label="بحث"></div><div class="tools"><button class="btn" id="tg" aria-pressed="'+onlyOpen+'">غير المستلم بس</button><button class="btn" id="pr">طباعة / PDF</button></div></section>';
  h+='<details class="note"><summary><b style="display:inline">قبل ما تبدأ</b></summary><p>قبل أي مرحلة: استلام ملف التصميم واستلام لوحات التنفيذ.</p><p><b>ما تبدأش مرحلة قبل اللي قبلها.</b> الترتيب مقصود. التوازي ممكن في بعض المراحل والبنود، مش كلهم، وبشرط اعتماد المواصفات الفنية لكل بند والالتزام بلوحات التنفيذ ومنسوب شرب كل دور، عشان ما يحصلش خلل يوقف الشغل لمعالجة الأخطاء.</p></details>';
- h+='<div class="how">علّم على البند لما تستلمه كله. افتح البند (▾) عشان تشوف نقاط الاستلام بتاعته وتعلّم عليها واحدة واحدة.</div>';
- h+='<nav class="tabs" role="tablist" aria-label="المراحل">'+D.map(function(st,i){var n=0,d=0;st.items.forEach(function(x){n++;if(S.marks[x.id])d++});return '<button class="tab" role="tab" data-k="'+esc(st.key)+'" aria-selected="'+(!qv&&st.key===cur)+'">'+esc(slabel(st,i))+' · '+esc(st.title)+' <small>'+d+'/'+n+'</small></button>'}).join('')+'</nav>';
- var body='',shown=0;
+ h+='<nav class="tabs" role="tablist" aria-label="المراحل">'+D.map(function(st,i){var d=st.items.filter(function(x){return S.marks[x.id]}).length;return '<button class="tab" role="tab" data-k="'+esc(st.key)+'" aria-selected="'+(!qv&&st.key===cur)+'">'+esc(slabel(st,i))+' · '+esc(st.title)+' <small>'+d+'/'+st.items.length+'</small></button>'}).join('')+'</nav>';
+ var all=flat(),body='',shown=0;
  D.forEach(function(st,si){
   if(!qv&&st.key!==cur)return;
-  var cs='';st.items.forEach(function(it,i){if(!itemMatch(st,it))return;var c=card(st,si,it,i+1);if(c){cs+=c;shown++}});
-  var ids=st.items.map(function(x){return x.id}),extra=st.sections.filter(function(x){return ids.indexOf(x.of)<0});
-  var ex='';extra.forEach(function(sec){var pts=sec.points.filter(function(p){return (!qv||match(p))&&!(onlyOpen&&S.marks[p.id])});if(!pts.length)return;shown+=pts.length;ex+='<div class="it"><div class="ib"><div class="sn">'+esc(sec.name)+'</div>'+pts.map(function(p){return prow(p,sec.name)}).join('')+'</div></div>'});
-  if(!cs&&!ex)return;
+  var rows='';
+  all.filter(function(e){return e.st===st}).forEach(function(e){
+   var d=!!S.marks[e.it.id],p=prog(e);
+   if(!eMatch(e))return;if(onlyOpen&&d&&!qv)return;
+   shown++;
+   rows+='<a class="li'+(d?' done':'')+'" href="#i/'+encodeURIComponent(e.it.id)+'"><span class="no">'+e.no+'</span><span class="lt"><span class="lt1">'+hl(e.it.t)+'</span>'+snippet(e)+'</span><span class="ls">'+(d?'<b class="ok">✓</b>':(p.t?'<span class="cnt">'+p.d+'/'+p.t+'</span>':'<span class="cnt">&nbsp;</span>'))+'</span><span class="chev">‹</span></a>'});
+  if(!rows)return;
   var n=st.items.length,d=st.items.filter(function(x){return S.marks[x.id]}).length;
-  body+='<section><div class="sh"><div class="lab">'+esc(slabel(st,si))+'</div><h2>'+esc(st.title)+'</h2><div class="lab">'+d+' من '+n+' بند اتستلم</div>'+(qv?'':'<p class="intro">'+esc(st.intro||'')+'</p>')+'</div>'+cs+ex+'</section>';
- });
+  body+='<section><div class="sh"><div class="lab">'+esc(slabel(st,si))+'</div><h2>'+esc(st.title)+'</h2><div class="lab">'+d+' من '+n+' بند اتستلم</div>'+(qv?'':'<p class="intro">'+esc(st.intro||'')+'</p>')+'</div><div class="ll">'+rows+'</div></section>'});
  if(!shown)body='<div class="empty">'+(qv?'مفيش نتايج للبحث ده.':'كل حاجة اتستلمت هنا.')+'</div>';
  var af=document.activeElement&&document.activeElement.id==='q';
  $('app').innerHTML=h+'<main>'+body+'</main>';
  if(af){var q=$('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 }
-function switchSite(p){S.cache[S.me.project]={marks:S.marks,notes:S.notes};S.me.project=p;var c=S.cache[p]||{marks:{},notes:[]};S.marks=c.marks;S.notes=c.notes;S.pend=S.pend;save();render();window.scrollTo(0,0);pull()}
+function prow(p,secName){var id=p.id,m=S.marks[id],d=!!m;return '<div class="pt'+(d?' done':'')+'"><input type="checkbox" class="big" data-id="'+esc(id)+'" data-t="'+esc(p.t)+'" data-s="'+esc('PT|'+secName)+'" '+(d?'checked':'')+' aria-label="تم"><div class="pb"><div class="pt1">'+hl(p.t)+'</div>'+(p.d?'<div class="pd">'+hl(p.d)+'</div>':'')+(d&&m.by?'<div class="by">اتعلّم: '+esc(m.by)+' · '+tm(m.at)+'</div>':'')+notesFor(id)+'<button class="nb" data-note="'+esc(id)+'" data-t="'+esc(p.t)+'" data-s="'+esc('PT|'+secName)+'">+ ملاحظة على النقطة</button></div></div>'}
+function itemView(id){
+ var all=flat(),ix=-1;all.forEach(function(e,i){if(e.it.id===id)ix=i});
+ if(ix<0){go('');return}
+ var e=all[ix],st=e.st,it=e.it,m=S.marks[it.id],d=!!m,p=prog(e);
+ var h=hdr();
+ h+='<div class="topbar"><a class="back" href="#">‹ قايمة البنود</a><span class="pos">'+esc(slabel(st,e.si))+(e.virt?'':' · بند '+e.no+' من '+e.n)+'</span></div>';
+ h+='<section class="it1"><div class="lab">'+esc(st.title)+'</div><h1 class="ititle">'+hl(it.t)+'</h1>';
+ if(!e.virt){
+  if(d)h+='<div class="rcv done"><div><b>✓ تم استلام البند</b><div class="by">'+esc(m.by||'')+' · '+tm(m.at)+'</div></div><button class="btn" data-undo="'+esc(it.id)+'" data-t="'+esc(it.t)+'" data-s="'+esc('ITEM|'+slabel(st,e.si)+' · '+st.title)+'">إلغاء الاستلام</button></div>';
+  else h+='<button class="rcv go" data-rcv="'+esc(it.id)+'" data-t="'+esc(it.t)+'" data-s="'+esc('ITEM|'+slabel(st,e.si)+' · '+st.title)+'" data-left="'+(p.t-p.d)+'">✓ تم استلام البند</button>';
+  h+=notesFor(it.id)+'<button class="nb" data-note="'+esc(it.id)+'" data-t="'+esc(it.t)+'" data-s="'+esc('ITEM|'+slabel(st,e.si)+' · '+st.title)+'">+ ملاحظة على البند</button>'}
+ if(p.t)h+='<div class="pp"><div class="lab">نقاط الاستلام</div><strong>'+p.d+' من '+p.t+'</strong></div><div class="bar"><i style="width:'+Math.round(p.d/p.t*100)+'%"></i></div>';
+ h+='</section>';
+ e.secs.forEach(function(sec){
+  var pts=sec.points;if(!pts.length)return;
+  h+='<section class="card sc2">'+(e.secs.length>1||e.virt?'<h3 class="sn">'+esc(sec.name)+'</h3>':'')+(sec.intro&&sec.intro.length?'<details class="dt"><summary>شرح البند</summary>'+sec.intro.map(function(l){return '<p class="intro">'+hl(l)+'</p>'}).join('')+'</details>':'')+pts.map(function(x){return prow(x,sec.name)}).join('')+'</section>'});
+ if(!e.secs.length||!p.t)h+='<div class="how">البند ده بيتعلّم عليه كله مرة واحدة، من غير نقاط تفصيلية.</div>';
+ var pv=all[ix-1],nx=all[ix+1];
+ h+='<div class="pn">'+(nx?'<a class="btn p" href="#i/'+encodeURIComponent(nx.it.id)+'">البند التالي ‹</a>':'<span></span>')+(pv?'<a class="btn" href="#i/'+encodeURIComponent(pv.it.id)+'">› البند السابق</a>':'<span></span>')+'</div>';
+ $('app').innerHTML=h;
+}
+function render(){
+ if(!S.me){onboard();return}
+ var r=route();document.body.classList.toggle('iv',!!r);if(r)itemView(r);else listView()}
+function printDoc(){var h='<div class="pdoc"><h1>استلام التشطيبات بند بند</h1><div>المهندس: '+esc(S.me.name)+' · الموقع: '+esc(S.me.project)+'</div>';
+ flat().forEach(function(e){if(e.virt&&!e.secs.length)return;var d=!!S.marks[e.it.id];h+='<div class="pi"><h3>'+(d?'[✓] ':'[  ] ')+esc(slabel(e.st,e.si))+' · '+esc(e.no)+'. '+esc(e.it.t)+'</h3>'+e.secs.map(function(sec){return (e.secs.length>1?'<h4>'+esc(sec.name)+'</h4>':'')+sec.points.map(function(p){return '<div>'+(S.marks[p.id]?'[✓] ':'[  ] ')+esc(p.t)+'</div>'}).join('')}).join('')+'</div>'});
+ var o=document.createElement('div');o.id='pd';o.innerHTML=h+'</div>';document.body.appendChild(o)}
+function switchSite(p){S.cache[S.me.project]={marks:S.marks,notes:S.notes};S.me.project=p;var c=S.cache[p]||{marks:{},notes:[]};S.marks=c.marks;S.notes=c.notes;save();render();window.scrollTo(0,0);pull()}
 function upd(){var e=$('sy');if(e)e.textContent=sync}
 document.addEventListener('change',function(e){var t=e.target;if(t.getAttribute&&t.getAttribute('data-id')){var y=window.scrollY;setMark(t.getAttribute('data-id'),t.checked,t.getAttribute('data-t'),t.getAttribute('data-s'));window.scrollTo(0,y)}});
-document.addEventListener('click',function(e){var t=e.target,k=t.getAttribute&&t.getAttribute('data-k');
+document.addEventListener('click',function(e){var t=e.target.closest?e.target.closest('button,a,input,summary'):e.target;if(!t)return;var g=function(k){return t.getAttribute&&t.getAttribute(k)},k=g('data-k');
  if(k){cur=k;qv='';render();window.scrollTo(0,0);return}
- var op=t.getAttribute&&t.getAttribute('data-open');if(op){S.open['i:'+op]=!S.open['i:'+op];var y0=window.scrollY;render();window.scrollTo(0,y0);return}
  if(t.id==='tg'){onlyOpen=!onlyOpen;render()}
- if(t.id==='pr')window.print();
+ if(t.id==='pr'){printDoc();window.print();setTimeout(function(){var o=$('pd');if(o)o.remove()},800)}
  if(t.id==='chg'){var nn=window.prompt('اسم المهندس:',S.me.name);if(nn&&nn.trim().length>1){S.me.name=nn.trim().slice(0,40);save();S.sites.forEach(function(p){send({p_kind:'join',p_project:p,p_name:S.me.name})});render()}}
  if(t.id==='addsite'){var pn=window.prompt('اسم الموقع أو المشروع الجديد:');if(pn&&pn.trim().length>1){pn=pn.trim().slice(0,60);if(S.sites.indexOf(pn)<0){S.sites.push(pn);send({p_kind:'join',p_project:pn,p_name:S.me.name})}switchSite(pn)}}
- var sw=t.getAttribute&&t.getAttribute('data-site');if(sw&&sw!==S.me.project)switchSite(sw);
- if(t.id==='rmsite'&&window.confirm('تشيل الموقع ده من قايمتك على الجهاز ده؟ التقدم المسجل عند الإدارة مش هيتمسح.')){var rp=S.me.project;S.sites=S.sites.filter(function(x){return x!==rp});delete S.cache[rp];switchSite(S.sites[0])}
- var n=t.getAttribute&&t.getAttribute('data-note');
- if(n){var v=window.prompt('اكتب ملاحظتك على النقطة دي:');if(v&&v.trim()){var ev=evBase('note');ev.p_item=n;ev.p_title=t.getAttribute('data-t');ev.p_sec=t.getAttribute('data-s');ev.p_txt=v.trim();S.notes.push({id:0,at:new Date().toISOString(),name:S.me.name,item:n,txt:v.trim()});save();send(ev);render()}}});
+ var sw=g('data-site');if(sw&&sw!==S.me.project)switchSite(sw);
+ var rc=g('data-rcv');if(rc){var left=+g('data-left');if(left>0&&!window.confirm('لسه فيه '+left+' نقطة ما اتعلمش عليها. تأكيد استلام البند؟'))return;var y1=window.scrollY;setMark(rc,true,g('data-t'),g('data-s'));window.scrollTo(0,y1);return}
+ var un=g('data-undo');if(un){if(window.confirm('تلغي استلام البند ده؟')){setMark(un,false,g('data-t'),g('data-s'))}return}
+ var n=g('data-note');
+ if(n){var v=window.prompt('اكتب ملاحظتك:');if(v&&v.trim()){var ev=evBase('note');ev.p_item=n;ev.p_title=g('data-t');ev.p_sec=g('data-s');ev.p_txt=v.trim();S.notes.push({id:0,at:new Date().toISOString(),name:S.me.name,item:n,txt:v.trim()});save();send(ev);render()}}});
 document.addEventListener('input',function(e){if(e.target.id==='q'){qv=e.target.value.trim();render()}});
-window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+window.addEventListener('hashchange',function(){render();window.scrollTo(0,0)});
 render();pull();setInterval(pull,20000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
 </script></body></html>
