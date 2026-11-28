@@ -167,12 +167,12 @@ function layoutRoom(r){
         [0,1].forEach(side=>{ if(horiz)out.push({id:id(),room:r.id,t:'chair',x:r.x+x+k*W-22,y:r.y+(side?y+H+4:y-4-45),w:45,h:45});
           else out.push({id:id(),room:r.id,t:'chair',x:r.x+(side?x+W+4:x-4-45),y:r.y+y+k*H-22,w:45,h:45})})}}
   }else if(ty==='kitchen'){
+    need('fridge',{w:70,d:70,front:70,pref:'end'});
     need('counter',{ws:[360,300,240,180,120],d:60,front:90,pref:'center'},'بلاطة المطبخ');
     need('counter',{ws:[240,180,120],d:60,front:90,pref:'center'},'بلاطة ثانية');
-    need('fridge',{w:70,d:70,front:70,pref:'end'});
   }else if(ty==='bath'){
-    need('wc',{w:40,d:65,front:50,side:20,pref:'center'});
     need('shower',{w:90,d:90,front:0,pref:'end'});
+    need('wc',{w:40,d:65,front:50,side:20,pref:'center'});
     need('basin',{w:55,d:45,front:40,pref:'center'});
   }
   S.furn.push(...out);S.warn=S.warn.filter(w=>!w.startsWith(r.name+':')).concat(warn);
