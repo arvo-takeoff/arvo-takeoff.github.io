@@ -69,6 +69,9 @@ function drawContact(){var t=cfg.texts||{},c=cfg.contact||{};
  var h='';(c.phones||[]).forEach(function(p){var d=String(p).replace(/[^0-9+]/g,'');h+='<a class="btn" href="tel:'+d+'">اتصل '+'<bdi dir="ltr">'+d+'</bdi></a>'});
  if(c.wa)h+='<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+String(c.wa).replace(/\D/g,'')+'">واتساب المكتب</a>';
  $('ph').innerHTML=h;wa()}
+function lg(kind,d){try{fetch(U+'/rest/v1/rpc/log_event',{method:'POST',headers:H,keepalive:true,body:JSON.stringify({p_kind:kind,p_data:d||{}})})}catch(e){}}
+var lt=0;
+function sum(){var o=body();if(mode==='B'){var c={};o.spaces.forEach(function(x){c[x.kind]=(c[x.kind]||0)+1});var a=0;o.spaces.forEach(function(x){a+=x.area});return{mode:'spaces',n:o.spaces.length,area:Math.round(a*10)/10,sp:Object.keys(c).map(function(k){return k+':'+c[k]}).join(',')}}return{mode:'area',area:o.A}}
 function body(){var o={};ids.forEach(function(i){o[i]=Number($(i).value)||0});
  if(mode==='B'){o.mode='spaces';o.spaces=sps.map(function(x){return{kind:x.kind,area:Number(x.area)||0}}).filter(function(x){return x.area>0})}return o}
 function ready(o){return mode==='B'?o.spaces.length>0:o.A>0}
@@ -91,8 +94,10 @@ function q(){var o=body(),my=++seq;
  $('r').textContent='بحسب...';
  fetch(U+'/functions/v1/quote',{method:'POST',headers:H,body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(d){
   if(my!==seq)return;
-  if(d&&d.lo){last=d;$('r').innerHTML='<bdi>'+fmt(d.lo)+'</bdi> - <bdi>'+fmt(d.hi)+'</bdi> <em>جنيه</em>'}
+  if(d&&d.lo){last=d;clearTimeout(lt);lt=setTimeout(function(){var z=sum();z.lo=d.lo;z.hi=d.hi;lg('estimate',z)},4000);$('r').innerHTML='<bdi>'+fmt(d.lo)+'</bdi> - <bdi>'+fmt(d.hi)+'</bdi> <em>جنيه</em>'}
   else{last=null;$('r').textContent='اتأكد من البيانات'}wa()}).catch(function(){last=null;$('r').textContent='مفيش اتصال، جرب تاني';wa()})}
+$('wa').addEventListener('click',function(){if(last){var z=sum();z.lo=last.lo;z.hi=last.hi;z.src='estimate';lg('wa',z)}});
+try{if(!sessionStorage.getItem('v')){sessionStorage.setItem('v','1');lg('visit')}}catch(e){lg('visit')}
 ids.forEach(function(i){$(i).addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(q,400)})});
 fetch(U+'/rest/v1/rpc/cfg_public',{method:'POST',headers:H,body:'{}'}).then(function(r){return r.json()}).then(function(d){if(d&&d.contact){cfg=d}drawContact()}).catch(drawContact);
 drawContact();
