@@ -1,0 +1,7 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARVO تحميل تطبيق الأندرويد</title>
+<style>body{background:#000;color:#f1e7da;font-family:system-ui,sans-serif;text-align:center;padding:40px 20px}button{background:#dfc9b1;color:#1a140d;border:0;border-radius:12px;padding:16px 28px;font-size:18px;font-weight:700}p{color:#a2917f}</style></head><body>
+<h2>ARVO مقايسة، تطبيق أندرويد</h2><p>الإصدار 1، حجم الملف 3.5 ميجا</p><button id="b">تحميل الملف APK</button><p id="s"></p>
+<p>بعد التحميل افتح الملف واسمح بالتثبيت من هذا المصدر. لو ظهر تحذير Play Protect اختر "تثبيت على أي حال".</p>
+<script>document.getElementById('b').onclick=async function(){var s=document.getElementById('s');s.textContent='جاري التحميل...';try{var t='';for(var i=1;i<=3;i++){t+=await (await fetch('apk'+i+'.txt')).text()}
+var bin=atob(t),u=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:'application/vnd.android.package-archive'}));a.download='ARVO-Takeoff-v1.apk';document.body.appendChild(a);a.click();s.textContent='تم، الحجم '+u.length+' بايت'}catch(e){s.textContent='فشل التحميل، حاول تاني'}}</script></body></html>
