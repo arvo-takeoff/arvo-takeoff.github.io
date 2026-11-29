@@ -57,6 +57,7 @@ details.sec[open]>summary::after{transform:rotate(180deg)}
 .hide{display:none!important}
 @media print{body{background:#fff;color:#000}.card,details.sec{background:#fff;border-color:#bbb}h1,h2,h3,.row .t,.pbox strong{color:#000}.tabs,.tools,.add,.x{display:none!important}details.sec{display:block}details.sec>summary::after{display:none}.row .d,.sub,.intro,.lab{color:#444}.logo{filter:invert(1)}}
 
+input[type=password]{width:100%;background:var(--s2);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:16px;padding:11px 12px;font-family:inherit}
 .it{background:var(--s1);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;padding:12px 14px}.it.done{border-color:var(--c3)}
 .ih{display:flex;gap:12px;align-items:flex-start}.ht{flex:1;min-width:0}.tt{color:var(--txt);font-size:17px;font-weight:600;line-height:1.5}.it.done .tt{color:var(--c3)}
 .no{display:inline-block;min-width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--s3);color:var(--c1);font-size:13px;margin-inline-end:8px;font-weight:600}
@@ -142,21 +143,24 @@ function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).sli
 function allItems(){var a=[];D.forEach(function(s,si){s.items.forEach(function(x){a.push({id:x.id,t:x.t,st:s,si:si})})});return a}
 function allPts(){var a=[];D.forEach(function(s){s.sections.forEach(function(sec){sec.points.forEach(function(p){a.push({id:p.id,t:p.t,sec:sec})})})});return a}
 var qv='';
-var KS='arvo-ck.staff.v1',S={me:null,pend:[],marks:{},notes:[],tab:null,open:{},sites:[],cache:{}};
+var KS='arvo-ck.staff.v3',S={me:null,pend:[],marks:{},notes:[],tab:null,open:{},sites:[],cache:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KS)||'{}'))}catch(e){}
 function save(){try{localStorage.setItem(KS,JSON.stringify({me:S.me,pend:S.pend,marks:S.marks,notes:S.notes,sites:S.sites,cache:S.cache}))}catch(e){}}
-if(S.me&&!S.sites.length)S.sites=[S.me.project];
+if(S.me&&S.me.project&&!S.sites.length)S.sites=[S.me.project];
 var cur=D[0].key,onlyOpen=false,sync='',busy=false;
 function clean(d){d.forEach(function(st){st.sections.forEach(function(x){if(/اتسمع/.test(x.sub||''))x.sub='';if(x.intro)x.intro=x.intro.filter(function(l){return !/مش مسموعة/.test(l)})})});return d}
 function pk(){return S.me?S.me.project:''}
-function send(ev){return rpc('ck_event',ev).then(function(){sync='اتبعت ✓ '+new Date().toLocaleTimeString('ar-EG');upd()}).catch(function(){S.pend.push(ev);save();sync='مفيش اتصال، هيتبعت لما النت يرجع';upd()})}
-function evBase(kind){return{p_kind:kind,p_project:S.me.project,p_name:S.me.name}}
+function srpc(fn,b){b=Object.assign({},b||{});delete b.p_name;b.p_user=S.me.user;b.p_code=S.me.code;return rpc(fn,b).then(function(r){if(r&&r.ok===false){logout('الكود اتغيّر أو الحساب اتعطّل. سجّل دخول تاني.');throw new Error('auth')}return r})}
+function logout(msg){S.me=null;S.pend=[];S.marks={};S.notes=[];S.sites=[];S.cache={};save();loginMsg=msg||'';render()}
+var loginMsg='';
+function send(ev){return srpc('ck_event',ev).then(function(){sync='اتبعت ✓ '+new Date().toLocaleTimeString('ar-EG');upd()}).catch(function(){S.pend.push(ev);save();sync='مفيش اتصال، هيتبعت لما النت يرجع';upd()})}
+function evBase(kind){return{p_kind:kind,p_project:S.me.project}}
 function setMark(id,on,title,sec){
  if(on)S.marks[id]={by:S.me.name,at:new Date().toISOString()};else delete S.marks[id];save();
  var e=evBase(on?'mark':'unmark');e.p_item=id;e.p_title=title;e.p_sec=sec;send(e);render()}
-function flush(){if(!S.pend.length)return Promise.resolve();var q=S.pend.slice();S.pend=[];save();return q.reduce(function(p,ev){return p.then(function(){return rpc('ck_event',ev)}).catch(function(){S.pend.push(ev)})},Promise.resolve()).then(save)}
-function pull(){if(!S.me)return;flush().then(function(){
- return Promise.all([rpc('ck_master').catch(function(){return null}),rpc('ck_state',{p_project:S.me.project}).catch(function(){return null})])}).then(function(r){
+function flush(){if(!S.pend.length)return Promise.resolve();var q=S.pend.slice();S.pend=[];save();return q.reduce(function(p,ev){return p.then(function(){return srpc('ck_event',ev)}).catch(function(e){if(!S.me||(e&&e.message==='auth'))return;S.pend.push(ev)})},Promise.resolve()).then(save)}
+function pull(){if(!S.me||!S.me.project)return;flush().then(function(){
+ return Promise.all([rpc('ck_master').catch(function(){return null}),srpc('ck_state',{p_project:S.me.project}).catch(function(){return null})])}).then(function(r){
  if(!r)return;var ch=false;
  if(r[0]&&r[0].data&&JSON.stringify(r[0].data)!==JSON.stringify(D)){D=clean(r[0].data);ch=true}
  if(r[1]&&!S.pend.length){var m={};Object.keys(r[1].marks).forEach(function(k){m[k]={by:r[1].marks[k].by,at:r[1].marks[k].at}});if(JSON.stringify(m)!==JSON.stringify(S.marks)){S.marks=m;ch=true}
@@ -170,7 +174,7 @@ function flat(){var a=[];D.forEach(function(st,si){var ids=st.items.map(function
 function prog(e){var t=0,d=0;e.secs.forEach(function(x){x.points.forEach(function(p){t++;if(S.marks[p.id])d++})});return{t:t,d:d}}
 function eMatch(e){if(!qv)return true;if(match(e.it))return true;return e.secs.some(function(sec){return norm(sec.name+' '+(sec.intro||[]).join(' ')).indexOf(norm(qv))>=0||sec.points.some(match)})}
 function snippet(e){if(!qv||match(e.it))return '';for(var i=0;i<e.secs.length;i++){var p=e.secs[i].points.filter(match)[0];if(p)return '<div class="sn2">في النقطة: '+hl(p.t)+'</div>'}return ''}
-function hdr(){var h='<div class="me"><span>المهندس: <b>'+esc(S.me.name)+'</b></span><button class="mini" id="chg">تغيير الاسم</button></div><div class="sites">'+S.sites.map(function(p){return '<button class="tab" data-site="'+esc(p)+'" aria-selected="'+(p===S.me.project)+'">'+esc(p)+'</button>'}).join('')+'<button class="tab add" id="addsite">+ موقع جديد</button></div>';return h}
+function hdr(){var h='<div class="me"><span>المهندس: <b>'+esc(S.me.name)+'</b></span><button class="mini" id="lo">خروج</button></div><div class="sites">'+S.sites.map(function(p){return '<button class="tab" data-site="'+esc(p)+'" aria-selected="'+(p===S.me.project)+'">'+esc(p)+'</button>'}).join('')+'<button class="tab add" id="addsite">+ موقع جديد</button></div>';return h}
 function route(){var m=/^#i\/(.+)$/.exec(location.hash||'');return m?decodeURIComponent(m[1]):''}
 function go(id){location.hash=id?'#i/'+encodeURIComponent(id):'';}
 function listView(){
@@ -219,7 +223,8 @@ function itemView(id){
  $('app').innerHTML=h;
 }
 function render(){
- if(!S.me){onboard();return}
+ if(!S.me||!S.me.user){login();return}
+ if(!S.me.project){siteScreen();return}
  var r=route();document.body.classList.toggle('iv',!!r);if(r)itemView(r);else listView()}
 function printDoc(){var h='<div class="pdoc"><h1>استلام التشطيبات بند بند</h1><div>المهندس: '+esc(S.me.name)+' · الموقع: '+esc(S.me.project)+'</div>';
  flat().forEach(function(e){if(e.virt&&!e.secs.length)return;var d=!!S.marks[e.it.id];h+='<div class="pi"><h3>'+(d?'[✓] ':'[  ] ')+esc(slabel(e.st,e.si))+' · '+esc(e.no)+'. '+esc(e.it.t)+'</h3>'+e.secs.map(function(sec){return (e.secs.length>1?'<h4>'+esc(sec.name)+'</h4>':'')+sec.points.map(function(p){return '<div>'+(S.marks[p.id]?'[✓] ':'[  ] ')+esc(p.t)+'</div>'}).join('')}).join('')+'</div>'});
@@ -231,8 +236,8 @@ document.addEventListener('click',function(e){var t=e.target.closest?e.target.cl
  if(k){cur=k;qv='';render();window.scrollTo(0,0);return}
  if(t.id==='tg'){onlyOpen=!onlyOpen;render()}
  if(t.id==='pr'){printDoc();window.print();setTimeout(function(){var o=$('pd');if(o)o.remove()},800)}
- if(t.id==='chg'){var nn=window.prompt('اسم المهندس:',S.me.name);if(nn&&nn.trim().length>1){S.me.name=nn.trim().slice(0,40);save();S.sites.forEach(function(p){send({p_kind:'join',p_project:p,p_name:S.me.name})});render()}}
- if(t.id==='addsite'){var pn=window.prompt('اسم الموقع أو المشروع الجديد:');if(pn&&pn.trim().length>1){pn=pn.trim().slice(0,60);if(S.sites.indexOf(pn)<0){S.sites.push(pn);send({p_kind:'join',p_project:pn,p_name:S.me.name})}switchSite(pn)}}
+ if(t.id==='lo'){if(window.confirm('تسجّل خروج من الحساب ده على الجهاز؟'))logout('')}
+ if(t.id==='addsite'){var pn=window.prompt('اسم الموقع أو المشروع الجديد:');if(pn&&pn.trim().length>1){pn=pn.trim().slice(0,60);if(S.sites.indexOf(pn)<0){S.sites.push(pn);send({p_kind:'join',p_project:pn})}switchSite(pn)}}
  var sw=g('data-site');if(sw&&sw!==S.me.project)switchSite(sw);
  var rc=g('data-rcv');if(rc){var left=+g('data-left');if(left>0&&!window.confirm('لسه فيه '+left+' نقطة ما اتعلمش عليها. تأكيد استلام البند؟'))return;var y1=window.scrollY;setMark(rc,true,g('data-t'),g('data-s'));window.scrollTo(0,y1);return}
  var un=g('data-undo');if(un){if(window.confirm('تلغي استلام البند ده؟')){setMark(un,false,g('data-t'),g('data-s'))}return}
@@ -242,4 +247,19 @@ document.addEventListener('input',function(e){if(e.target.id==='q'){qv=e.target.
 window.addEventListener('hashchange',function(){render();window.scrollTo(0,0)});
 render();pull();setInterval(pull,20000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
+
+function login(){
+ $('app').innerHTML='<section class="card hero"><h2>دخول المهندس</h2><p class="intro">اكتب اسم المستخدم والكود الخاص بيك. الكود بيدهولك مدير ARVO، ومحدش غيرك يقدر يدخل على حسابك أو يغيّر فيه.</p><div class="ob"><div><label>اسم المستخدم</label><input type="text" id="un" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left"></div><div><label>الكود</label><input type="password" id="pw" autocomplete="current-password" autocapitalize="characters" autocorrect="off" spellcheck="false" dir="ltr" style="text-align:left"></div><button class="btn p" id="go">دخول</button><div class="sync" id="er" style="color:#e0a96d">'+esc(loginMsg)+'</div></div></section>';
+ var go=function(){var u=$('un').value.trim(),c=$('pw').value.trim();if(!u||!c){$('er').textContent='اكتب اسم المستخدم والكود.';return}
+  $('go').disabled=true;$('er').textContent='';
+  rpc('ck_login',{p_user:u,p_code:c}).then(function(r){
+   if(!r||!r.ok){$('go').disabled=false;$('er').textContent='اسم المستخدم أو الكود غلط. (بعد 6 محاولات غلط الحساب بيتقفل 15 دقيقة.)';return}
+   S.me={user:r.user,code:c,name:r.name,project:null};S.sites=(r.sites||[]).slice();S.cache={};S.marks={};S.notes=[];S.pend=[];
+   if(S.sites.length)S.me.project=S.sites[0];loginMsg='';save();render();pull()
+  }).catch(function(){$('go').disabled=false;$('er').textContent='مفيش اتصال. جرّب تاني.'})};
+ $('go').onclick=go;$('pw').onkeydown=function(e){if(e.key==='Enter')go()}}
+function siteScreen(){
+ $('app').innerHTML='<section class="card hero"><h2>أهلاً '+esc(S.me.name)+'</h2><p class="intro">اكتب اسم الموقع أو المشروع اللي إنت مسؤول عنه. تقدر تضيف مواقع تانية بعدين.</p><div class="ob"><div><label>اسم الموقع أو المشروع</label><input type="text" id="pj" maxlength="60" placeholder="مثلا: فيلا التجمع، قطعة 12"></div><button class="btn p" id="go">ابدأ</button><button class="mini" id="lo">خروج</button><div class="sync" id="er"></div></div></section>';
+ $('go').onclick=function(){var p=$('pj').value.trim();if(p.length<2){$('er').textContent='اكتب اسم الموقع.';return}
+  S.me.project=p;if(S.sites.indexOf(p)<0)S.sites.push(p);save();send({p_kind:'join',p_project:p});render();pull()}}
 </script></body></html>
