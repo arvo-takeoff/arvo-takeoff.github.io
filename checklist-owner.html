@@ -57,6 +57,7 @@ details.sec[open]>summary::after{transform:rotate(180deg)}
 .hide{display:none!important}
 @media print{body{background:#fff;color:#000}.card,details.sec{background:#fff;border-color:#bbb}h1,h2,h3,.row .t,.pbox strong{color:#000}.tabs,.tools,.add,.x{display:none!important}details.sec{display:block}details.sec>summary::after{display:none}.row .d,.sub,.intro,.lab{color:#444}.logo{filter:invert(1)}}
 
+input[type=password]{width:100%;background:var(--s2);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:16px;padding:11px 12px;font-family:inherit}
 .it{background:var(--s1);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;padding:12px 14px}.it.done{border-color:var(--c3)}
 .ih{display:flex;gap:12px;align-items:flex-start}.ht{flex:1;min-width:0}.tt{color:var(--txt);font-size:17px;font-weight:600;line-height:1.5}.it.done .tt{color:var(--c3)}
 .no{display:inline-block;min-width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--s3);color:var(--c1);font-size:13px;margin-inline-end:8px;font-weight:600}
@@ -141,7 +142,7 @@ function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).sli
 function allItems(){var a=[];D.forEach(function(s,si){s.items.forEach(function(x){a.push({id:x.id,t:x.t,st:s,si:si})})});return a}
 function allPts(){var a=[];D.forEach(function(s){s.sections.forEach(function(sec){sec.points.forEach(function(p){a.push({id:p.id,t:p.t,sec:sec})})})});return a}
 var qv='';
-var code='',A={events:[],marks:[],staff:[],max:0},view='follow',cur=D[0].key,lastMax=null,newCnt=0,status='',dirty=null,loaded=false,srvAt=null;
+var ENG=[],engErr='',code='',A={events:[],marks:[],staff:[],max:0},view='follow',cur=D[0].key,lastMax=null,newCnt=0,status='',dirty=null,loaded=false,srvAt=null;
 try{code=localStorage.getItem('arvo:synccode')||''}catch(e){}
 function ev2(e){var t=e.title||'',p=e.project,n=e.name||'';var isI=(e.sec||'').indexOf('ITEM|')===0;var sec=(e.sec||'').replace(/^(ITEM|PT)\|/,'');
  if(e.kind==='join')return{c:'j',t:'انضم المهندس '+n+' للموقع '+p,s:''};
@@ -159,11 +160,11 @@ function saveMaster(){status='بيتحفظ...';upd();clearTimeout(dirty);dirty=s
 function upd(){var e=$('sy');if(e)e.textContent=status}
 function gate(bad){$('app').innerHTML='<section class="card hero"><h2>دخول الإدارة</h2><p class="intro">اكتب كود المزامنة بتاع تطبيق المقايسة (نفس الكود المربوط في تطبيقك). بيتحفظ على الجهاز ده بس.</p><div class="ob"><input type="text" id="cd" dir="ltr" autocomplete="off" autocapitalize="off"><button class="btn p" id="go">دخول</button><div class="sync" id="er">'+(bad?'الكود غلط أو مفيش اتصال.':'')+'</div></div></section>';
  $('go').onclick=function(){var v=$('cd').value.trim();if(!v)return;code=v;api('ck_all',{p_after:0}).then(function(r){try{localStorage.setItem('arvo:synccode',v)}catch(e){}A=r;lastMax=r.max;loaded=true;loadMaster().then(render)}).catch(function(){code='';$('er').textContent='الكود غلط أو مفيش اتصال.'})}}
-function sites(){var m={};A.staff.forEach(function(s){var o=m[s.p]=m[s.p]||{p:s.p,names:[],last:''};o.names.push(s.n);if(s.last>o.last)o.last=s.last});A.marks.forEach(function(k){var o=m[k.p]=m[k.p]||{p:k.p,names:[],last:''};if(k.at>o.last)o.last=k.at});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.last<b.last?1:-1})}
+function sites(){var m={};A.staff.forEach(function(s){var k=s.e+'|'+s.p;var o=m[k]=m[k]||{e:s.e,p:s.p,names:[],last:''};if(s.n&&o.names.indexOf(s.n)<0)o.names.push(s.n);if(s.last>o.last)o.last=s.last});A.marks.forEach(function(k){var kk=k.e+'|'+k.p;var o=m[kk]=m[kk]||{e:k.e,p:k.p,names:[],last:''};if(k.at>o.last)o.last=k.at});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.last<b.last?1:-1})}
 function render(){
  if(!code){gate();return}
- var h='<div class="tabs" style="position:static"><button class="tab" data-v="follow" aria-selected="'+(view==='follow')+'">المتابعة'+(newCnt?' ('+newCnt+')':'')+'</button><button class="tab" data-v="edit" aria-selected="'+(view==='edit')+'">تعديل البنود</button></div>';
- h+=view==='follow'?follow():edit();
+ var h='<div class="tabs" style="position:static"><button class="tab" data-v="follow" aria-selected="'+(view==='follow')+'">المتابعة'+(newCnt?' ('+newCnt+')':'')+'</button><button class="tab" data-v="eng" aria-selected="'+(view==='eng')+'">المهندسين</button><button class="tab" data-v="edit" aria-selected="'+(view==='edit')+'">تعديل البنود</button></div>';
+ h+=view==='follow'?follow():view==='eng'?engView():edit();
  $('app').innerHTML=h;document.title=(newCnt?'('+newCnt+') ':'')+'ARVO | المالك'}
 function follow(){
  var its=allItems(),pts=allPts(),itSet={},ptSet={};its.forEach(function(x){itSet[x.id]=x});pts.forEach(function(x){ptSet[x.id]=x});
@@ -176,7 +177,7 @@ function follow(){
  h+='<h2 style="margin:14px 4px 8px">المواقع</h2>';
  if(!ss.length)h+='<div class="card empty">لسه مفيش مهندس سجّل في موقع.</div>';
  ss.forEach(function(s){
-  var done=A.marks.filter(function(k){return k.p===s.p});
+  var done=A.marks.filter(function(k){return k.p===s.p&&k.e===s.e});
   var di=done.filter(function(k){return itSet[k.i]}),dp=done.filter(function(k){return ptSet[k.i]});
   var pc=pts.length?Math.round(dp.length/pts.length*100):0;
   h+='<details class="sec sitecard"><summary><div><div class="lab">المهندسين: '+esc(s.names.join('، ')||'-')+'</div><h3>'+esc(s.p)+'</h3></div><span class="sc">بنود '+di.length+'/'+its.length+'</span></summary><div class="sb"><div class="bar" style="margin-bottom:8px"><i style="width:'+pc+'%"></i></div><div class="intro">نقاط: '+dp.length+' / '+pts.length+' · آخر نشاط '+tm(s.last)+'</div>'+
@@ -208,7 +209,8 @@ function modal(title,fields,onOk,onDel){
  m.querySelector('#ok').onclick=function(){var v=[].map.call(m.querySelectorAll('textarea'),function(t){return t.value.trim()});if(!v[0]){return}onOk(v);close();saveMaster();render()}}
 function mv(a,i,d){var j=i+d;if(j<0||j>=a.length)return;var t=a[i];a[i]=a[j];a[j]=t}
 document.addEventListener('click',function(e){var t=e.target,g=function(k){return t.getAttribute&&t.getAttribute(k)};
- if(g('data-v')){view=g('data-v');if(view==='follow')newCnt=0;render();return}
+ if(g('data-v')){view=g('data-v');if(view==='follow')newCnt=0;if(view==='eng')loadEng();render();return}
+ if(engClick(t,g))return;
  if(g('data-k')){cur=g('data-k');render();return}
  if(t.id==='rf'){poll();return}
  if(t.id==='nt'){Notification.requestPermission().then(render);return}
@@ -227,6 +229,31 @@ document.addEventListener('click',function(e){var t=e.target,g=function(k){retur
  if(a==='ptup'){mv(sec.points,i,-1);saveMaster();render()}
  if(a==='ptdn'){mv(sec.points,i,1);saveMaster();render()}
  if(a==='ptadd')modal('نقطة جديدة',[{l:'نص النقطة',h:90},{l:'التفصيل (اختياري)',h:110}],function(v){var p={id:uid(),t:v[0]};if(v[1])p.d=v[1];sec.points.push(p)})});
-if(!code)gate();else{poll();loadMaster().then(function(){if(loaded)render()})}
+if(!code)gate();else{poll();loadEng();loadMaster().then(function(){if(loaded)render()})}
 setInterval(poll,12000);
+
+function loadEng(){api('ck_eng_list').then(function(r){ENG=r||[];engErr='';if(view==='eng'&&!$('dlg'))render()}).catch(function(){engErr='مش قادر يحمّل المهندسين.';if(view==='eng')render()})}
+function engView(){
+ var h='<div class="ed" style="margin:6px 0 10px"><button class="btn p" data-g="new">+ إضافة مهندس</button></div><p class="intro" style="margin:0 4px 10px">كل مهندس ليه اسم مستخدم وكود خاص بيه. الكود بيظهر لك مرة واحدة بس وقت الإنشاء أو إعادة التعيين، ومبيتخزنش بشكل يتقري. لو ضاع اعمل له كود جديد.</p>'+(engErr?'<div class="card empty">'+esc(engErr)+'</div>':'');
+ if(!ENG.length&&!engErr)h+='<div class="card empty">لسه مفيش مهندسين. اضغط "إضافة مهندس".</div>';
+ ENG.forEach(function(e){
+  var st=A.staff.filter(function(x){return x.e===e.u}),last=st.reduce(function(m,x){return x.last>m?x.last:m},'');
+  var tag=!e.a?'معطّل':e.lock?'مقفول مؤقتاً (محاولات غلط)':'نشط';
+  h+='<section class="card"><div class="ev" style="border:0;padding:0"><i class="dot '+(e.a&&!e.lock?'j':'')+'"></i><div style="flex:1"><div class="t">'+esc(e.n)+'</div><div class="s" dir="ltr" style="text-align:right">'+esc(e.u)+' · '+tag+'</div><div class="s">المواقع: '+esc(st.map(function(x){return x.p}).join('، ')||'لسه مفيش')+(last?' · آخر نشاط '+tm(last):'')+'</div></div></div><div class="ed"><button class="mini" data-g="reset" data-u="'+esc(e.u)+'">كود جديد</button><button class="mini" data-g="'+(e.a?'off':'on')+'" data-u="'+esc(e.u)+'">'+(e.a?'تعطيل':'تفعيل')+'</button><button class="mini" data-g="ren" data-u="'+esc(e.u)+'" data-n="'+esc(e.n)+'">تعديل الاسم</button><button class="mini" data-g="del" data-u="'+esc(e.u)+'">حذف</button></div></section>'});
+ return h}
+function dlg(html){var m=document.createElement('div');m.className='mod';m.id='dlg';m.innerHTML='<div>'+html+'</div>';document.body.appendChild(m);return m}
+function codeDlg(user,name,c,what){
+ var m=dlg('<h2>'+esc(what)+'</h2><p class="intro">المهندس: <b>'+esc(name)+'</b></p><label>اسم المستخدم</label><div class="card" dir="ltr" style="font-size:22px;text-align:center;letter-spacing:1px">'+esc(user)+'</div><label style="margin-top:10px">الكود</label><div class="card" dir="ltr" style="font-size:30px;text-align:center;letter-spacing:3px;color:var(--c1)">'+esc(c)+'</div><p class="intro" style="color:#e0a96d">انسخ الكود دلوقتي وابعته للمهندس. مش هيظهر تاني بعد ما تقفل الشاشة دي.</p><div class="tools"><button class="btn p" id="cp">نسخ البيانات</button><button class="btn" id="cl">تم، قفل</button></div>');
+ m.querySelector('#cp').onclick=function(){var tx='اسم المستخدم: '+user+'\nالكود: '+c+'\nرابط الموقع: https://arvo-takeoff.github.io/checklist.html';try{navigator.clipboard.writeText(tx).then(function(){m.querySelector('#cp').textContent='اتنسخ ✓'})}catch(e){window.prompt('انسخ:',tx)}};
+ m.querySelector('#cl').onclick=function(){m.remove();loadEng()}}
+function engClick(t,g){var a=g('data-g');if(!a)return false;var u=g('data-u');
+ if(a==='new'){var m=dlg('<h2>مهندس جديد</h2><label>اسم المهندس (يظهر في التقارير)</label><textarea id="en" style="min-height:48px"></textarea><label>اسم المستخدم (إنجليزي أو أرقام، بدون مسافات)</label><textarea id="eu" dir="ltr" style="min-height:48px;text-align:left"></textarea><div class="sync" id="ee" style="color:#e0a96d"></div><div class="tools"><button class="btn p" id="ok">إنشاء</button><button class="btn" id="cn">إلغاء</button></div>');
+  m.querySelector('#cn').onclick=function(){m.remove()};
+  m.querySelector('#ok').onclick=function(){var n=m.querySelector('#en').value.trim(),us=m.querySelector('#eu').value.trim().replace(/\s+/g,'').toLowerCase();if(n.length<2||us.length<2){m.querySelector('#ee').textContent='اكتب الاسم واسم المستخدم.';return}
+   api('ck_eng_create',{p_user:us,p_name:n}).then(function(r){m.remove();codeDlg(r.user,n,r.code,'تم إنشاء الحساب')}).catch(function(){m.querySelector('#ee').textContent='اسم المستخدم ده موجود قبل كده أو فيه مشكلة. جرّب اسم تاني.'})};return true}
+ if(a==='reset'){if(!window.confirm('تعمل كود جديد للمهندس ده؟ الكود القديم هيبطل فورا.'))return true;var nm=(ENG.filter(function(e){return e.u===u})[0]||{}).n||u;api('ck_eng_reset',{p_user:u}).then(function(r){codeDlg(r.user,nm,r.code,'كود جديد')}).catch(function(){window.alert('حصلت مشكلة. جرّب تاني.')});return true}
+ if(a==='off'||a==='on'){api('ck_eng_set',{p_user:u,p_active:a==='on'}).then(loadEng);return true}
+ if(a==='ren'){var v=window.prompt('الاسم الجديد:',g('data-n'));if(v&&v.trim().length>1)api('ck_eng_set',{p_user:u,p_name:v.trim()}).then(loadEng);return true}
+ if(a==='del'){if(window.confirm('تمسح حساب المهندس ده؟ كل علاماته وملاحظاته هتتمسح كمان ومينفعش ترجعها. لو عايز بس توقفه استخدم "تعطيل".'))api('ck_eng_del',{p_user:u}).then(function(){loadEng();poll()});return true}
+ return false}
 </script></body></html>
